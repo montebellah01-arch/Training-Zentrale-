@@ -1,0 +1,38 @@
+name: App bauen
+on:
+  push:
+  workflow_dispatch:
+    inputs:
+      testflight: { description: "An TestFlight senden", type: boolean, default: false }
+jobs:
+  test:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen && xcodegen
+      - name: Bauen und testen
+        run: |
+          ID=$(xcrun simctl list devices available | grep -m1 -oE 'iPhone.*\(([0-9A-F-]{36})\)' | grep -oE '[0-9A-F-]{36}')
+          xcodebuild test -scheme TrainingsZentrale -destination "id=$ID" CODE_SIGNING_ALLOWED=NO
+  testflight:
+    if: ${{ inputs.testflight }}
+    needs: test
+    runs-on: macos-26
+    env:
+      TEAM: ${{ secrets.APPLE_TEAM_ID }}
+      KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ISSUER: ${{ secrets.ASC_ISSUER_ID }}
+      KEY: ${{ secrets.ASC_KEY_P8 }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen && xcodegen
+      - name: Signieren und hochladen
+        run: |
+          P="$RUNNER_TEMP/key.p8"; printf '%s' "$KEY" > "$P"
+          AUTH=(-allowProvisioningUpdates -authenticationKeyPath "$P" -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER")
+          xcodebuild archive -scheme TrainingsZentrale -destination generic/platform=iOS -archivePath "$RUNNER_TEMP/a.xcarchive" \
+            DEVELOPMENT_TEAM="$TEAM" CODE_SIGN_STYLE=Automatic CURRENT_PROJECT_VERSION=${{ github.run_number }} "${AUTH[@]}"
+          cat > "$RUNNER_TEMP/o.plist" <<P
+          <?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict><key>method</key><string>app-store-connect</string><key>destination</key><string>upload</string><key>teamID</key><string>$TEAM</string></dict></plist>
+          P
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/a.xcarchive" -exportOptionsPlist "$RUNNER_TEMP/o.plist" -exportPath "$RUNNER_TEMP/out" "${AUTH[@]}"

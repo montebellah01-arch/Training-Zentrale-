@@ -1,0 +1,48 @@
+name: TrainingsZentrale
+options:
+  deploymentTarget: { iOS: "17.0" }
+  bundleIdPrefix: de.trainingszentrale
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    TARGETED_DEVICE_FAMILY: "1"
+targets:
+  TrainingsZentrale:
+    type: application
+    platform: iOS
+    sources: [App, Core]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: de.trainingszentrale.app
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: Training
+        CFBundleDevelopmentRegion: de
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        ITSAppUsesNonExemptEncryption: false
+        UILaunchScreen: {}
+        UIUserInterfaceStyle: Dark
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UIRequiredDeviceCapabilities: [healthkit]
+        NSHealthShareUsageDescription: Trainings, Puls, Schlaf und Ernährung erscheinen damit in deiner Übersicht.
+        NSHealthUpdateUsageDescription: Damit kann die App Wasser speichern, das du hier einträgst.
+    entitlements:
+      path: App/App.entitlements
+      properties:
+        com.apple.developer.healthkit: true
+        com.apple.developer.healthkit.background-delivery: true
+  TrainingsZentraleTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [Tests]
+    settings: { base: { GENERATE_INFOPLIST_FILE: YES } }
+    dependencies: [{ target: TrainingsZentrale }]
+schemes:
+  TrainingsZentrale:
+    build: { targets: { TrainingsZentrale: all, TrainingsZentraleTests: [test] } }
+    test: { targets: [TrainingsZentraleTests] }
