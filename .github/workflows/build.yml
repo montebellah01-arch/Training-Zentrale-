@@ -4,9 +4,10 @@ on:
   workflow_dispatch:
     inputs:
       testflight: { description: "An TestFlight senden", type: boolean, default: false }
+concurrency: { group: bau, cancel-in-progress: true }
 jobs:
   test:
-    runs-on: macos-26
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
       - run: brew install xcodegen && xcodegen
