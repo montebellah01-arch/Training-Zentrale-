@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/logik-tests.sh",
+            "timeout": 300,
+            "statusMessage": "Logik-Tests laufen"
+          }
+        ]
+      }
+    ]
+  }
+}

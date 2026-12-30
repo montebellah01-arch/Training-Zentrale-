@@ -24,6 +24,7 @@ Berechnungsregeln und Weg zu TestFlight stehen in `README.md`.
 ## Prüfen
 
 - Logik: `swift test` (braucht eine Swift-Installation).
+- Ein Stop-Hook (`.claude/hooks/logik-tests.sh`) führt die Tests von selbst aus, wenn sich `Core/`, `Tests/` oder `Package.swift` geändert haben. Schlagen sie fehl, die Ursache beheben und keine Tests abschalten.
 - Ganze App: nur auf einem Mac oder über den GitHub-Ablauf „App bauen“ (`.github/workflows/build.yml`), der bei jedem Push läuft.
 - Wurde etwas nicht gebaut oder getestet, das offen sagen.
 - „An TestFlight senden“ nur auf ausdrücklichen Wunsch starten.
