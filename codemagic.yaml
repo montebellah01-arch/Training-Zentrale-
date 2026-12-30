@@ -1,0 +1,18 @@
+# Ersatz für GitHub Actions: Bau und Tests bei Codemagic, Start von Hand
+workflows:
+  bau:
+    name: App bauen
+    instance_type: mac_mini_m2
+    max_build_duration: 30
+    environment:
+      xcode: latest
+    scripts:
+      - name: Xcode-Projekt erzeugen
+        script: brew install xcodegen && xcodegen
+      - name: Bauen und testen
+        script: |
+          set -eo pipefail
+          ID=$(xcrun simctl list devices available | grep -m1 -oE 'iPhone.*\(([0-9A-F-]{36})\)' | grep -oE '[0-9A-F-]{36}')
+          xcodebuild test -scheme TrainingsZentrale -destination "id=$ID" CODE_SIGNING_ALLOWED=NO | tee "$CM_BUILD_DIR/bau.log"
+    artifacts:
+      - bau.log
